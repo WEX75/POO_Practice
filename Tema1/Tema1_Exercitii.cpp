@@ -192,7 +192,7 @@ int main() {
 }
 */
 //Constructori de mutare
-
+/****
 #include<iostream>
 #include<utility>
 #include<string>
@@ -228,6 +228,7 @@ public:
         std::cout<<"Constructor 2 initi!\n";
     }
     */
+/**
     Facultate(const std::string& nume_, Student&& stud_):nume{nume_}, stud{std::move(stud_)} {
         std::cout<<"Constructor 3 initi!\n";
     }//rvalue reference
@@ -237,17 +238,148 @@ public:
 };
 int main() {
     Facultate f1{"fmi", Student{"s1",1}};
+    return 0;
+}
+*/
+
+//OPERATOR= de copiere
+/*
+#include <string>
+#include <utility>
+#include <iostream>
+
+class Student {
+    std::string nume;
+    int an;
+public:
+    Student(const std::string& nume_="st", int an_=1) : nume{nume_}, an{an_} {
+        std::cout << "Constr de initializare Student\n";
+    }
+
+    Student(const Student& other) : nume{other.nume}, an{other.an} {
+        std::cout << "Constr de copiere Student\n";
+    }
+    const std::string& getnume()const{return nume;}
+};
+
+class Facultate {
+    std::string nume;
+    Student stud;
+public:
+    Facultate(const std::string& nume_, const Student& stud_) {
+        nume = nume_;
+        std::cout<<stud.getnume()<<"\n";
+        stud = stud_;// op= e facut de compilator in mod automat ptr a face atribuirea
+        std::cout<<stud.getnume()<<"\n";
+    }
+};
+
+int main() {
+    Facultate f1{"fmi", Student{"s1", 1}};
 }
 
+// in CC si op= lasam obiectul initial intact :)
+// in op= putem recicla resurse pentru a nu le aloca din nou de la 0 + nu vrem rescriere
 
+*/
 
+/*
+#include<iostream>
+#include<utility>
+#include<iostream>
 
+class Student {
+private:
+    std::string nume;
+    int an;
+public:
+    Student(const std::string& nume_="st", int an_=1):nume{nume_},an{an_} {
+        std::cout<<"Constructor de init Student\n";
+    }
+    Student(const Student& other):nume{other.nume}, an{other.an} {
+        std::cout<<"Constr de copiere Student\n";
+    }
+    Student& operator=(const Student& other) {
+        nume=other.nume;
+        an=other.an;
+        std::cout<<"Operator=copiere Student\n";
+        return *this;
+    }
 
+};
+class Facultate {
+    std::string nume;
+    Student stud;
+public:
+    Facultate(const std::string& nume_, const Student& stud_) {
+        nume = nume_;
+        stud = stud_;
+    }
+};
 
+int main() {
+    Facultate f1{"fmi", Student{"s1", 1}};
+}
+*/
+/*
+#include<iostream>
+#include<utility>
+#include<iostream>
 
+class Student {
+private:
+    std::string nume;
+    int an;
+public:
+    Student(const std::string& nume_="st", int an_=1):nume{nume_},an{an_} {
+        std::cout<<"Constructor de init Student\n";
+    }
+    Student(Student&& other):nume{std::move(other.nume)}, an{std::move(other.an)} {
+        std::cout<<"Constr de copiere Student\n";
+    }
+    Student& operator=(Student&& other) {
+        nume=std::move(other.nume);
+        an=std::move(other.an);
+        std::cout<<"Operator=copiere Student\n";
+        return *this;
+    }
 
+};
 
+int main() {
+    Student s1=Student{"st1",1};
+        Student s2=Student("st2",1);
+        Student s3=std::move(s1);
+        s2=std::move(s3);
+        return 0;
+}
+*/
 
+#include <vector>
+#include <iostream>
+
+class Student {
+    std::string nume = "st";
+    int an = 1;
+public:
+    friend std::ostream& operator<<(std::ostream& os, const Student& st) {
+        os << "Nume: " << st.nume << ", an: " << st.an << "\n";
+        return os;
+    }
+};
+
+int main() {
+    std::vector<int> vec{1, 2, 3, 4, 5};
+    vec.push_back(6);
+    for(unsigned i = 0; i < vec.size(); i++) {
+        std::cout << vec[i] << " ";
+    }
+    std::cout << "\n";
+    std::vector<Student> vec2{Student{}, Student{}, Student{}};
+    for(const auto& stud : vec2) {
+        std::cout << stud;
+    }
+}
 
 
 
