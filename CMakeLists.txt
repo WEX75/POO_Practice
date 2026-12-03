@@ -16,5 +16,6 @@ foreach(fisier ${EXERCITII})
     get_filename_component(nume ${fisier} NAME_WE)
     get_filename_component(dir ${fisier} DIRECTORY)
     get_filename_component(folder ${dir} NAME)
-    add_executable(${folder}_${nume} ${fisier})
+    add_executable(${folder}_${nume} ${fisier}
+            Tema2/Tema2_Exercitii.cpp)
 endforeach()
